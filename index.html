@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercises — Group 3 &mdash; A28-EBRS-11</title>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap");
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#1a2744;--navy-mid:#243460;--gold:#c8922a;
+    --ink:#1c1c1e;--ink-2:#3a3a3c;--ink-3:#6e6e73;--rule:#d4d4d8;
+    --bg:#f7f6f2;--white:#fff;--green:#1a6640;--green-lt:#e6f4ec;
+    --red:#8b1a1a;--red-lt:#faeaea;
+  }
+  body{font-family:"Inter",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:0 0 4rem}
+
+  /* HEADER */
+  .exam-header{background:var(--navy);color:#fff;padding:1.75rem 2rem 1.5rem;position:relative}
+  .exam-header::after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--gold)}
+  .hinner{max-width:820px;margin:0 auto;display:grid;grid-template-columns:1fr auto;align-items:start;gap:1.5rem}
+  .etag{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem}
+  .etitle{font-family:"Crimson Pro",Georgia,serif;font-size:clamp(1.3rem,3vw,1.8rem);font-weight:600;line-height:1.2;margin-bottom:.3rem}
+  .esub{font-size:.8rem;color:rgba(255,255,255,.5);margin-bottom:1rem}
+  .meta-row{display:flex;flex-wrap:wrap;gap:.5rem}
+  .mpill{font-size:.7rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:3px;padding:.2rem .65rem;color:rgba(255,255,255,.65)}
+  .hcode{text-align:right}
+  .code-box{border:2px solid rgba(255,255,255,.25);padding:.5rem .9rem;text-align:center}
+  .code-top{font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:.25rem}
+  .code-val{font-family:"Crimson Pro",serif;font-size:1.35rem;font-weight:600;color:var(--gold);letter-spacing:.04em}
+  .code-year{font-size:.65rem;color:rgba(255,255,255,.35);margin-top:.2rem}
+
+  /* PROGRESS */
+  .prog-wrap{max-width:820px;margin:1.2rem auto 0;padding:0 2rem}
+  .prog-top{display:flex;justify-content:space-between;font-size:.7rem;color:var(--ink-3);margin-bottom:.3rem}
+  .prog-track{height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
+  .prog-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .4s ease}
+
+  /* DOTS */
+  .dots{max-width:820px;margin:.9rem auto 0;padding:0 2rem;display:flex;gap:.4rem;flex-wrap:wrap}
+  .dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--rule);background:var(--white);font-size:.68rem;font-weight:600;color:var(--ink-3);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0}
+  .dot.active{border-color:var(--navy);background:var(--navy);color:#fff}
+  .dot.ok{border-color:var(--green);background:var(--green-lt);color:var(--green)}
+  .dot.fail{border-color:var(--red);background:var(--red-lt);color:var(--red)}
+
+  /* MAIN */
+  .main{max-width:820px;margin:1.5rem auto 0;padding:0 2rem}
+  .qcard{background:var(--white);border:1px solid var(--rule);border-radius:8px;overflow:hidden;display:none}
+  .qcard.active{display:block}
+
+  /* SITUATION */
+  .situation{background:#f0f3fa;border-left:4px solid var(--navy);border-radius:0 6px 6px 0;padding:1rem 1.1rem;margin:1.2rem 1.5rem 0;font-size:.875rem;line-height:1.72;color:var(--ink-2)}
+  .situation-label{font-size:.67rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);margin-bottom:.55rem}
+  .situation p{margin-bottom:.5rem}
+  .situation p:last-child{margin-bottom:0}
+  .situation ul{margin:.35rem 0 .35rem 1.1rem}
+  .situation ul li{margin-bottom:.35rem}
+  .situation em{font-style:italic;color:var(--ink)}
+  .situation strong{font-weight:600;color:var(--ink)}
+
+  /* QUESTION */
+  .qhead{padding:1.3rem 1.5rem .85rem}
+  .qnum{font-size:.72rem;font-weight:600;color:var(--ink-3);margin-bottom:.45rem;letter-spacing:.03em}
+  .qstem{font-family:"Crimson Pro",Georgia,serif;font-size:1.07rem;line-height:1.65;color:var(--ink)}
+  .qstem strong{font-weight:600}
+  .qstem em{font-style:italic}
+
+  /* OPTIONS */
+  .qbody{padding:.85rem 1.5rem 1.3rem}
+  .opt{display:flex;align-items:flex-start;gap:.7rem;padding:.65rem .85rem;border:1.5px solid var(--rule);border-radius:5px;margin-bottom:.45rem;cursor:pointer;transition:border-color .15s,background .15s;user-select:none;width:100%;text-align:left;background:var(--white);font-family:"Inter",sans-serif}
+  .opt:last-of-type{margin-bottom:0}
+  .opt:hover:not(.locked){border-color:#7b9de8;background:#f0f3fa}
+  .opt.sel{border-color:var(--navy);background:#edf0f9}
+  .opt.cor{border-color:var(--green);background:var(--green-lt)}
+  .opt.wrg{border-color:var(--red);background:var(--red-lt)}
+  .opt.locked{cursor:default}
+  .obadge{flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--rule);font-size:.7rem;font-weight:700;color:var(--ink-3);display:flex;align-items:center;justify-content:center;margin-top:.1rem;transition:all .15s}
+  .opt.sel .obadge{border-color:var(--navy);color:var(--navy)}
+  .opt.cor .obadge{border-color:var(--green);color:var(--green)}
+  .opt.wrg .obadge{border-color:var(--red);color:var(--red)}
+  .otext{font-size:.875rem;line-height:1.6;color:var(--ink-2);padding-top:.05rem}
+  .opt.cor .otext{color:var(--green);font-weight:500}
+  .opt.wrg .otext{color:var(--red)}
+
+  /* ACTIONS */
+  .acts{display:flex;align-items:center;gap:.7rem;margin-top:1rem;flex-wrap:wrap}
+  .bcheck{padding:.55rem 1.35rem;background:var(--navy);color:#fff;font-size:.8rem;font-weight:500;border:none;border-radius:4px;cursor:pointer;transition:background .15s,opacity .15s;font-family:"Inter",sans-serif}
+  .bcheck:disabled{opacity:.3;cursor:not-allowed}
+  .bcheck:hover:not(:disabled){background:var(--navy-mid)}
+  .bnext{padding:.55rem 1.35rem;background:var(--gold);color:#fff;font-size:.8rem;font-weight:500;border:none;border-radius:4px;cursor:pointer;display:none;font-family:"Inter",sans-serif;transition:background .15s}
+  .bnext:hover{background:#b07a20}
+  .rbadge{font-size:.74rem;font-weight:600;padding:.28rem .65rem;border-radius:3px;display:none}
+  .rbadge.ok{display:inline-block;background:var(--green-lt);color:var(--green)}
+  .rbadge.fail{display:inline-block;background:var(--red-lt);color:var(--red)}
+
+  /* EXPLANATION */
+  .exp{display:none;margin-top:1rem;padding:.9rem 1rem .95rem;background:var(--bg);border-left:3px solid var(--gold);border-radius:0 4px 4px 0}
+  .exp.vis{display:block}
+  .explbl{font-size:.67rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);margin-bottom:.38rem}
+  .exptext{font-size:.855rem;line-height:1.7;color:var(--ink-2)}
+  .exptext strong{color:var(--ink);font-weight:600}
+  .exptext em{font-style:italic}
+
+  /* FINAL */
+  .final{display:none;background:var(--navy);color:#fff;border-radius:8px;padding:2.25rem 2rem;text-align:center;margin-top:1.5rem}
+  .final.vis{display:block}
+  .fscore{font-family:"Crimson Pro",serif;font-size:3.2rem;font-weight:600;color:var(--gold);line-height:1}
+  .flbl{font-size:.84rem;color:rgba(255,255,255,.5);margin:.3rem 0 1.2rem}
+  .fmsg{font-size:.82rem;color:rgba(255,255,255,.42);margin-bottom:1.5rem;max-width:400px;margin-left:auto;margin-right:auto}
+  .fgrid{display:flex;justify-content:center;gap:2rem;margin-bottom:1.5rem}
+  .fstat-n{font-size:1.8rem;font-weight:600}
+  .fstat-n.g{color:#6ee7a0}
+  .fstat-n.r{color:#f87171}
+  .fstat-l{font-size:.7rem;color:rgba(255,255,255,.35);margin-top:.15rem}
+  .breset{padding:.6rem 1.5rem;background:transparent;color:#fff;font-size:.8rem;font-weight:500;border:1.5px solid rgba(255,255,255,.28);border-radius:4px;cursor:pointer;font-family:"Inter",sans-serif;transition:background .15s}
+  .breset:hover{background:rgba(255,255,255,.08)}
+
+  @media(max-width:540px){
+    .hinner{grid-template-columns:1fr}
+    .hcode{display:none}
+    .main,.prog-wrap,.dots{padding:0 1rem}
+    .qhead,.qbody{padding-left:1rem;padding-right:1rem}
+    .situation{margin-left:1rem;margin-right:1rem}
+  }
+</style>
+</head>
+<body>
+
+<header class="exam-header">
+  <div class="hinner">
+    <div>
+      <p class="etag">EBR Secundaria &middot; Área: Inglés como Lengua Extranjera</p>
+      <h1 class="etitle">Exercises — Group 3</h1>
+      <p class="esub">Clase 28: Fonética y Fonología &mdash; Connected Speech: Linking, Elision, Assimilation e Intonation</p>
+      <div class="meta-row">
+        <span class="mpill">10 questions</span>
+        <span class="mpill">Read carefully before answering</span>
+        <span class="mpill">Roach &middot; Underhill &middot; Celce-Murcia &middot; MINEDU 2026</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="prog-wrap">
+  <div class="prog-top">
+    <span id="plbl">Question 1 of 10</span>
+    <span id="ppct">10%</span>
+  </div>
+  <div class="prog-track"><div class="prog-fill" id="pfill" style="width:10%"></div></div>
+</div>
+
+<div class="dots"><div class="dot active" id="d1">1</div>
+  <div class="dot" id="d2">2</div>
+  <div class="dot" id="d3">3</div>
+  <div class="dot" id="d4">4</div>
+  <div class="dot" id="d5">5</div>
+  <div class="dot" id="d6">6</div>
+  <div class="dot" id="d7">7</div>
+  <div class="dot" id="d8">8</div>
+  <div class="dot" id="d9">9</div>
+  <div class="dot" id="d10">10</div></div>
+
+<main class="main">
+
+<!-- Q1 -->
+<div class="qcard active" id="q1">
+  <div class="situation"><div class="situation-label">Read the following situation and answer the question below &mdash; Question 1</div><p>A British teacher pronounces “the idea is” as /ðiː aɪˈdɪərɪz/, inserting an /r/ sound that does not appear in the spelling of “idea.”</p></div>
+  <div class="qhead">
+    <p class="qnum">Question 1</p>
+    <p class="qstem">What causes this /r/ sound to appear?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q1','A')"><span class="obadge">a</span><span class="otext">A stress shift between the noun and the verb.</span></button>
+    <button class="opt" onclick="sel(this,'q1','B')"><span class="obadge">b</span><span class="otext">Elision of the final consonant.</span></button>
+    <button class="opt" onclick="sel(this,'q1','C')"><span class="obadge">c</span><span class="otext">Intrusive /r/, common in non-rhotic British English between two vowels.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q1-btn" disabled onclick="chk('q1','C',1)">Check answer</button>
+      <span class="rbadge" id="q1-rb"></span>
+      <button class="bnext" id="q1-nx" onclick="goTo(2)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q1-exp">
+      <p class="explbl">Correct answer: c &mdash; Explanation</p>
+      <p class="exptext">En el inglés británico no rótico, cuando una palabra termina en vocal y la siguiente empieza en vocal, se inserta a veces un /r/ intrusivo para facilitar la transición, como en “the idea is”. <strong>(Roach, 2009)</strong></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- Q2 -->
+<div class="qcard" id="q2">
+  <div class="situation"><div class="situation-label">Read the following situation and answer the question below &mdash; Question 2</div><p>A student is surprised to hear a native speaker say “next door” as /neks dɔː/, without any /t/ sound at all.</p></div>
+  <div class="qhead">
+    <p class="qnum">Question 2</p>
+    <p class="qstem">What connected speech process explains the disappearance of the /t/ sound?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q2','A')"><span class="obadge">a</span><span class="otext">Intrusion.</span></button>
+    <button class="opt" onclick="sel(this,'q2','B')"><span class="obadge">b</span><span class="otext">Elision.</span></button>
+    <button class="opt" onclick="sel(this,'q2','C')"><span class="obadge">c</span><span class="otext">Assimilation.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q2-btn" disabled onclick="chk('q2','B',2)">Check answer</button>
+      <span class="rbadge" id="q2-rb"></span>
+      <button class="bnext" id="q2-nx" onclick="goTo(3)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q2-exp">
+      <p class="explbl">Correct answer: b &mdash; Explanation</p>
+      <p class="exptext">La elisión es la omisión de sonidos que existirían en el habla lenta, pero que se eliminan en el habla rápida para facilitar la articulación; en “next door,” la /t/ se elide entre dos consonantes. <strong>(Underhill, 1994)</strong></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- Q3 -->
+<div class="qcard" id="q3">
+  <div class="situation"><div class="situation-label">Read the following situation and answer the question below &mdash; Question 3</div><p>While teaching informal spoken English, Mr. Chávez explains that “going to” often becomes “gonna” /ˈgɒnə/ and “want to” becomes “wanna” /ˈwɒnə/ in casual native speech.</p></div>
+  <div class="qhead">
+    <p class="qnum">Question 3</p>
+    <p class="qstem">These reductions are examples of:</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q3','A')"><span class="obadge">a</span><span class="otext">Stress shift.</span></button>
+    <button class="opt" onclick="sel(this,'q3','B')"><span class="obadge">b</span><span class="otext">Assimilation of place.</span></button>
+    <button class="opt" onclick="sel(this,'q3','C')"><span class="obadge">c</span><span class="otext">Elision and reduction in connected speech.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q3-btn" disabled onclick="chk('q3','C',3)">Check answer</button>
+      <span class="rbadge" id="q3-rb"></span>
+      <button class="bnext" id="q3-nx" onclick="goTo(4)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q3-exp">
+      <p class="explbl">Correct answer: c &mdash; Explanation</p>
+      <p class="exptext">“Gonna” y “wanna” son ejemplos de elisión y reducción en el habla conectada, en los que sonidos del habla lenta y formal se omiten o reducen en el habla rápida y natural. <strong>(Underhill, 1994)</strong></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- Q4 -->
+<div class="qcard" id="q4">
+  <div class="situation"><div class="situation-label">Read the following situation and answer the question below &mdash; Question 4</div><p>A student reads the phrase “I must buy some milk” very slowly and clearly, pronouncing every consonant, including a full /t/ in “must.”</p></div>
+  <div class="qhead">
+    <p class="qnum">Question 4</p>
+    <p class="qstem">In natural fast speech, what would most likely happen to the /t/ in “must buy”?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q4','A')"><span class="obadge">a</span><span class="otext">It would be elided, since it sits between two consonants: /aɪ məs baɪ/.</span></button>
+    <button class="opt" onclick="sel(this,'q4','B')"><span class="obadge">b</span><span class="otext">It would shift its stress to the following syllable.</span></button>
+    <button class="opt" onclick="sel(this,'q4','C')"><span class="obadge">c</span><span class="otext">It would become louder to emphasize the verb.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q4-btn" disabled onclick="chk('q4','A',4)">Check answer</button>
+      <span class="rbadge" id="q4-rb"></span>
+      <button class="bnext" id="q4-nx" onclick="goTo(5)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q4-exp">
+      <p class="explbl">Correct answer: a &mdash; Explanation</p>
+      <p class="exptext">Como la /t/ de “must” queda entre dos consonantes (/s/ y /b/), en el habla rápida y natural tiende a elidirse, resultando en /aɪ məs baɪ/. <strong>(Underhill, 1994)</strong></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- Q5 -->
+<div class="qcard" id="q5">
+  <div class="situation"><div class="situation-label">Read the following situation and answer the question below &mdash; Question 5</div><p>A native speaker says “good boy” so naturally that it sounds almost like /gʊb bɔɪ/, with the final /d/ of “good” sounding like a /b/.</p></div>
+  <div class="qhead">
+    <p class="qnum">Question 5</p>
+    <p class="qstem">What connected speech process explains this change?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q5','A')"><span class="obadge">a</span><span class="otext">Assimilation.</span></button>
+    <button class="opt" onclick="sel(this,'q5','B')"><span class="obadge">b</span><span class="otext">An intrusive sound.</span></button>
+    <button class="opt" onclick="sel(this,'q5','C')"><span class="obadge">c</span><span class="otext">Elision.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q5-btn" disabled onclick="chk('q5','A',5)">Check answer</button>
+      <span class="rbadge" id="q5-rb"></span>
+      <button class="bnext" id="q5-nx" onclick="goTo(6)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q5-exp">
+      <p class="explbl">Correct answer: a &mdash; Explanation</p>
+      <p class="exptext">La /d/ (alveolar) se convierte en /b/ porque el sonido siguiente, /b/, es bilabial; el sonido cambia para parecerse al sonido vecino, lo cual es la definición de asimilación. <strong>(Underhill, 1994)</strong></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- Q6 -->
+<div class="qcard" id="q6">
+  <div class="situation"><div class="situation-label">Read the following situation and answer the question below &mdash; Question 6</div><p>In a phrase like “ten boys,” a student notices that the /n/ sound in “ten” is pronounced almost like /m/, resulting in /tem bɔɪz/.</p></div>
+  <div class="qhead">
+    <p class="qnum">Question 6</p>
+    <p class="qstem">Why does this change occur?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q6','A')"><span class="obadge">a</span><span class="otext">Because “ten” is a function word that is always reduced.</span></button>
+    <button class="opt" onclick="sel(this,'q6','B')"><span class="obadge">b</span><span class="otext">Because /n/ becomes bilabial (/m/) under the influence of the following bilabial sound /b/.</span></button>
+    <button class="opt" onclick="sel(this,'q6','C')"><span class="obadge">c</span><span class="otext">Because the /n/ is elided completely.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q6-btn" disabled onclick="chk('q6','B',6)">Check answer</button>
+      <span class="rbadge" id="q6-rb"></span>
+      <button class="bnext" id="q6-nx" onclick="goTo(7)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q6-exp">
+      <p class="explbl">Correct answer: b &mdash; Explanation</p>
+      <p class="exptext">El sonido /n/ (alveolar) se “bilabializa” a /m/ porque el siguiente sonido, /b/, es bilabial; este es un caso típico de asimilación de lugar de articulación. <strong>(Underhill, 1994)</strong></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- Q7 -->
+<div class="qcard" id="q7">
+  <div class="situation"><div class="situation-label">Read the following situation and answer the question below &mdash; Question 7</div><p>A teacher explains that in the natural pronunciation of “don’t be,” the /n/ becomes bilabial before the /b/, and the final /t/ tends to disappear between the two consonants, resulting in something close to /dəʊm biː/.</p></div>
+  <div class="qhead">
+    <p class="qnum">Question 7</p>
+    <p class="qstem">This explanation combines which two connected speech processes?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q7','A')"><span class="obadge">a</span><span class="otext">Assimilation and elision.</span></button>
+    <button class="opt" onclick="sel(this,'q7','B')"><span class="obadge">b</span><span class="otext">Linking and stress shift.</span></button>
+    <button class="opt" onclick="sel(this,'q7','C')"><span class="obadge">c</span><span class="otext">Intrusion and weak forms.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q7-btn" disabled onclick="chk('q7','A',7)">Check answer</button>
+      <span class="rbadge" id="q7-rb"></span>
+      <button class="bnext" id="q7-nx" onclick="goTo(8)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q7-exp">
+      <p class="explbl">Correct answer: a &mdash; Explanation</p>
+      <p class="exptext">El cambio de /n/ a /m/ ante /b/ es asimilación, y la desaparición de la /t/ final entre consonantes es elisión; el ejemplo “don’t be” combina ambos procesos. <strong>(Underhill, 1994)</strong></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- Q8 -->
+<div class="qcard" id="q8">
+  <div class="situation"><div class="situation-label">Read the following situation and answer the question below &mdash; Question 8</div><p>Mr. Ortega says “You’re coming to class tomorrow?” with a clearly rising pitch at the end.</p></div>
+  <div class="qhead">
+    <p class="qnum">Question 8</p>
+    <p class="qstem">How should students interpret this utterance?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q8','A')"><span class="obadge">a</span><span class="otext">As a command.</span></button>
+    <button class="opt" onclick="sel(this,'q8','B')"><span class="obadge">b</span><span class="otext">As a genuine question.</span></button>
+    <button class="opt" onclick="sel(this,'q8','C')"><span class="obadge">c</span><span class="otext">As a statement.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q8-btn" disabled onclick="chk('q8','B',8)">Check answer</button>
+      <span class="rbadge" id="q8-rb"></span>
+      <button class="bnext" id="q8-nx" onclick="goTo(9)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q8-exp">
+      <p class="explbl">Correct answer: b &mdash; Explanation</p>
+      <p class="exptext">La entonación ascendente en este tipo de enunciado señala una pregunta genuina de sí/no, aunque la estructura gramatical de la oración sea afirmativa. <strong>(Celce-Murcia et al., 2010)</strong></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- Q9 -->
+<div class="qcard" id="q9">
+  <div class="situation"><div class="situation-label">Read the following situation and answer the question below &mdash; Question 9</div><p>The same sentence, “You’re coming to class tomorrow,” is said by Mr. Ortega with falling intonation instead.</p></div>
+  <div class="qhead">
+    <p class="qnum">Question 9</p>
+    <p class="qstem">What is the most likely function of the utterance now?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q9','A')"><span class="obadge">a</span><span class="otext">A statement or a soft command/expectation.</span></button>
+    <button class="opt" onclick="sel(this,'q9','B')"><span class="obadge">b</span><span class="otext">An expression of surprise.</span></button>
+    <button class="opt" onclick="sel(this,'q9','C')"><span class="obadge">c</span><span class="otext">A genuine yes/no question.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q9-btn" disabled onclick="chk('q9','A',9)">Check answer</button>
+      <span class="rbadge" id="q9-rb"></span>
+      <button class="bnext" id="q9-nx" onclick="goTo(10)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q9-exp">
+      <p class="explbl">Correct answer: a &mdash; Explanation</p>
+      <p class="exptext">Con entonación descendente, las mismas palabras dejan de sonar como pregunta y se convierten en una afirmación o una orden suave; el significado cambia aunque las palabras sean idénticas. <strong>(Celce-Murcia et al., 2010)</strong></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- Q10 -->
+<div class="qcard" id="q10">
+  <div class="situation"><div class="situation-label">Read the following situation and answer the question below &mdash; Question 10</div><p>A student reads a shopping list aloud: “I need apples, bread, milk, and eggs,” using rising intonation on “apples,” “bread,” and “milk,” but falling intonation on the final item, “eggs.”</p></div>
+  <div class="qhead">
+    <p class="qnum">Question 10</p>
+    <p class="qstem">What intonation rule is the student correctly applying?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q10','A')"><span class="obadge">a</span><span class="otext">All items in a list must use falling intonation.</span></button>
+    <button class="opt" onclick="sel(this,'q10','B')"><span class="obadge">b</span><span class="otext">Wh-questions always use rising intonation.</span></button>
+    <button class="opt" onclick="sel(this,'q10','C')"><span class="obadge">c</span><span class="otext">Items in a list use rising intonation except for the last item, which falls.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q10-btn" disabled onclick="chk('q10','C',10)">Check answer</button>
+      <span class="rbadge" id="q10-rb"></span>
+      <button class="bnext" id="q10-nx" onclick="showFinal()">See results &rarr;</button>
+    </div>
+    <div class="exp" id="q10-exp">
+      <p class="explbl">Correct answer: c &mdash; Explanation</p>
+      <p class="exptext">En las listas, los elementos suelen llevar entonación ascendente para indicar que la enumeración continúa, mientras que el último elemento lleva entonación descendente para señalar que la lista ha terminado. <strong>(Celce-Murcia et al., 2010)</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div class="final" id="final">
+  <div class="fscore" id="fscore">&mdash; / 10</div>
+  <div class="flbl">Final result &middot; Exercises — Group 3 &middot; Questions 1&ndash;10</div>
+  <div class="fmsg" id="fmsg"></div>
+  <div class="fgrid">
+    <div><div class="fstat-n g" id="fok">0</div><div class="fstat-l">Correct</div></div>
+    <div><div class="fstat-n r" id="ferr">0</div><div class="fstat-l">Incorrect</div></div>
+  </div>
+  <button class="breset" onclick="resetAll()">Try again</button>
+</div>
+
+</main>
+
+<script>
+const ans={};
+const cor={q1:"C", q2:"B", q3:"C", q4:"A", q5:"A", q6:"B", q7:"A", q8:"B", q9:"A", q10:"C"};
+const TOTAL=10;
+
+function sel(el,qid,letter){
+  const c=document.getElementById(qid);
+  if(c.classList.contains("locked"))return;
+  c.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));
+  el.classList.add("sel");
+  ans[qid]=letter;
+  document.getElementById(qid+"-btn").disabled=false;
+}
+
+function chk(qid,correct,n){
+  const c=document.getElementById(qid);
+  if(c.classList.contains("locked"))return;
+  c.classList.add("locked");
+  const ch=ans[qid];
+  const isOk=ch===correct;
+  c.querySelectorAll(".opt").forEach(o=>{
+    o.classList.add("locked");
+    const l=o.querySelector(".obadge").textContent.trim().toUpperCase();
+    if(l===correct) o.classList.add("cor");
+    else if(l===ch&&!isOk) o.classList.add("wrg");
+  });
+  const rb=document.getElementById(qid+"-rb");
+  document.getElementById(qid+"-btn").style.display="none";
+  rb.textContent=isOk?"\u2713 Correct":"\u2717 Incorrect";
+  rb.className="rbadge "+(isOk?"ok":"fail");
+  document.getElementById(qid+"-exp").classList.add("vis");
+  document.getElementById(qid+"-nx").style.display="inline-block";
+  document.getElementById("d"+n).className="dot "+(isOk?"ok":"fail");
+}
+
+function goTo(n){
+  document.querySelectorAll(".qcard").forEach(c=>c.classList.remove("active"));
+  document.getElementById("q"+n).classList.add("active");
+  document.querySelectorAll(".dot").forEach((d,i)=>{
+    if(!d.classList.contains("ok")&&!d.classList.contains("fail"))
+      d.className="dot"+(i===n-1?" active":"");
+  });
+  const pct=Math.round(n/TOTAL*100);
+  document.getElementById("pfill").style.width=pct+"%";
+  document.getElementById("plbl").textContent="Question "+n+" of "+TOTAL;
+  document.getElementById("ppct").textContent=pct+"%";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function showFinal(){
+  document.querySelectorAll(".qcard").forEach(c=>c.classList.remove("active"));
+  document.getElementById("pfill").style.width="100%";
+  document.getElementById("plbl").textContent="Completed";
+  document.getElementById("ppct").textContent="100%";
+  let s=0;
+  Object.keys(cor).forEach(k=>{if(ans[k]===cor[k])s++;});
+  const e=TOTAL-s,pct=Math.round(s/TOTAL*100);
+  document.getElementById("fscore").textContent=s+" / "+TOTAL;
+  document.getElementById("fok").textContent=s;
+  document.getElementById("ferr").textContent=e;
+  const msgs=["Debes repasar estos conceptos antes del examen.","Buen intento. Refuerza los conceptos en los que fallaste.","Muy buen resultado. Revisa las preguntas que fallaste.","\u00a1Puntaje perfecto! Dominas estos conceptos."];
+  document.getElementById("fmsg").textContent=msgs[pct===100?3:pct>=80?2:pct>=60?1:0];
+  document.getElementById("final").classList.add("vis");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function resetAll(){
+  Object.keys(ans).forEach(k=>delete ans[k]);
+  for(let i=1;i<=TOTAL;i++){
+    const c=document.getElementById("q"+i);
+    c.classList.remove("locked","active");
+    c.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel","cor","wrg","locked"));
+    const btn=c.querySelector(".bcheck");btn.disabled=true;btn.style.display="";
+    const rb=c.querySelector(".rbadge");rb.className="rbadge";rb.textContent="";
+    c.querySelector(".exp").classList.remove("vis");
+    c.querySelector(".bnext").style.display="none";
+  }
+  document.getElementById("q1").classList.add("active");
+  document.querySelectorAll(".dot").forEach((d,i)=>{d.className="dot"+(i===0?" active":"");});
+  document.getElementById("final").classList.remove("vis");
+  const pct0=Math.round(1/TOTAL*100);
+  document.getElementById("pfill").style.width=pct0+"%";
+  document.getElementById("plbl").textContent="Question 1 of "+TOTAL;
+  document.getElementById("ppct").textContent=pct0+"%";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+</script>
+
+</body>
+</html>
